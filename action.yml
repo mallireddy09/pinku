@@ -1,0 +1,70 @@
+name: Mochi on GitHub
+description: A little guy for your GitHub profile. His mood depends on your commits.
+author: Soham Daga
+branding:
+  icon: smile
+  color: purple
+
+inputs:
+  name:
+    description: The big line. Defaults to the name on your profile.
+    default: ""
+  role:
+    description: The second line. Anything after " at " is bold.
+    default: ""
+  fields:
+    description: The third line, in gray.
+    default: ""
+  logo:
+    description: An SVG logo in your repository, to put before the bold part of the second line.
+    default: ""
+  color:
+    description: The logo's color, like "#2a6df4". Defaults to the color of the words.
+    default: ""
+  south:
+    description: Set to true if you're in the southern hemisphere, where winter is June to August.
+    default: "false"
+  user:
+    description: Whose contribution graph to read.
+    default: ${{ github.repository_owner }}
+  path:
+    description: The folder to save mochi-light.svg and mochi-dark.svg in.
+    default: "."
+  token:
+    description: Used to read your contribution graph.
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: draw him
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        MOCHI_USER: ${{ inputs.user }}
+        MOCHI_NAME: ${{ inputs.name }}
+        MOCHI_ROLE: ${{ inputs.role }}
+        MOCHI_FIELDS: ${{ inputs.fields }}
+        MOCHI_LOGO: ${{ inputs.logo }}
+        MOCHI_COLOR: ${{ inputs.color }}
+        MOCHI_SOUTH: ${{ inputs.south }}
+        MOCHI_PATH: ${{ inputs.path }}
+      run: |
+        more=()
+        if [ "$MOCHI_SOUTH" = "true" ]; then more+=(--south); fi
+        if [ -n "$MOCHI_LOGO" ]; then more+=(--logo "$MOCHI_LOGO"); fi
+        if [ -n "$MOCHI_COLOR" ]; then more+=(--color "$MOCHI_COLOR"); fi
+        python3 "$GITHUB_ACTION_PATH/card.py" --user "$MOCHI_USER" --name "$MOCHI_NAME" --role "$MOCHI_ROLE" \
+          --fields "$MOCHI_FIELDS" --out "$MOCHI_PATH" "${more[@]}"
+    - name: save him if he changed
+      shell: bash
+      env:
+        MOCHI_PATH: ${{ inputs.path }}
+      run: |
+        pictures=("$MOCHI_PATH/mochi-light.svg" "$MOCHI_PATH/mochi-dark.svg")
+        git add "${pictures[@]}"
+        if git diff --cached --quiet -- "${pictures[@]}"; then echo "he hasn't changed"; exit 0; fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -m "Redraw Mochi" -- "${pictures[@]}"
+        git push
