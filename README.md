@@ -1,6 +1,6 @@
-# Mochi on GitHub
+# Pinku on GitHub
 
-Mochi is a little guy I made a while ago to keep me company on my Mac. Now he's also on my GitHub profile, and he can be on yours too!
+Pinku is a little guy who lives on your GitHub profile, and he can be on yours too!
 
 ![A profile card: a name and a line about work on the left, and on the right a small round pink creature hopping, with a speech bubble that says how many commits were made today.](examples/thrilled-light.svg)
 
@@ -10,10 +10,10 @@ This isn't meant to be a productivity tool/pet/thing, so there are no streaks, h
 
 ## Put him on your profile
 
-Your profile is the repository with the same name as your GitHub username. Add `.github/workflows/mochi.yml` to it:
+Your profile is the repository with the same name as your GitHub username. Add `.github/workflows/pinku.yml` to it:
 
 ```yaml
-name: mochi
+name: pinku
 on:
   schedule:
     - cron: "23 */6 * * *"
@@ -21,11 +21,11 @@ on:
 permissions:
   contents: write
 jobs:
-  mochi:
+  pinku:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: sohamd22/mochi-github@v1
+      - uses: mallireddy09/pinku@main
         with:
           name: Your Name
           role: what you do at where you do it
@@ -37,8 +37,8 @@ Run it once from the Actions tab. Then put him at the top of your README:
 ```html
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="mochi-dark.svg">
-    <img alt="Mochi, whose mood follows my commits" src="mochi-light.svg" width="830">
+    <source media="(prefers-color-scheme: dark)" srcset="pinku-dark.svg">
+    <img alt="Pinku, whose mood follows my commits" src="pinku-light.svg" width="830">
   </picture>
 </p>
 ```
@@ -79,7 +79,7 @@ Everything he wears is there for a reason:
 ## Try him out
 
 ```sh
-python3 card.py --user you                    # saves mochi-light.svg and mochi-dark.svg
+python3 card.py --user you                    # saves pinku-light.svg and pinku-dark.svg
 python3 card.py --user you --mood thrilled    # or napping, daydreaming, curious, focused
 ```
 
@@ -92,5 +92,6 @@ There's no server and no account either. He's just two SVG files in your own rep
 ## Credits
 
 - [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) for the font.
+- Pinku is based on Mochi, by [Soham Daga](https://github.com/sohamd22).
 
 The code is MIT licensed. The font is under the SIL Open Font License; see `OFL.txt`.

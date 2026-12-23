@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mochi, for a GitHub profile.
+"""Pinku, for a GitHub profile.
 
 A small round creature who sits beside your name. He has no mouth: his color and the shape of
 his eyes say how he feels, and how he feels depends on your contribution graph. The moods run from
@@ -41,7 +41,7 @@ He is painted, not drawn flat: a sheet of paper with three soft washes behind hi
 two others), light on him from the upper right, edges that wobble as if cut by hand, and a paper
 grain over all of it that stays put while he moves.
 
-This writes mochi-light.svg and mochi-dark.svg. They animate with CSS only, with the font
+This writes pinku-light.svg and pinku-dark.svg. They animate with CSS only, with the font
 inlined and no scripts, so GitHub shows them as plain images. Readers who ask for reduced
 motion get him standing still. Standard library only.
 
@@ -109,7 +109,7 @@ def from_api(user, token):
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     body = json.dumps({"query": query, "variables": {"login": user, "from": since}}).encode()
     req = urllib.request.Request("https://api.github.com/graphql", data=body,
-                                 headers={"Authorization": "bearer " + token, "User-Agent": "mochi-github"})
+                                 headers={"Authorization": "bearer " + token, "User-Agent": "pinku"})
     found = json.load(urllib.request.urlopen(req, timeout=30))["data"]["user"]
     weeks = found["contributionsCollection"]["contributionCalendar"]["weeks"]
     kinds = {"reviews": found["week"]["totalPullRequestReviewContributions"], "repos": found["week"]["totalRepositoryContributions"]}
@@ -120,7 +120,7 @@ def from_page(user):
     """Anywhere else: the public contribution graph, as the profile page shows it. It has the
     counts but not what kind of work they were, so the glasses and party hat stay away."""
     req = urllib.request.Request("https://github.com/users/%s/contributions" % user,
-                                 headers={"User-Agent": "mochi-github"})
+                                 headers={"User-Agent": "pinku"})
     page = urllib.request.urlopen(req, timeout=30).read().decode()
     cells = dict((i, d) for d, i in re.findall(
         r'data-date="(\d{4}-\d\d-\d\d)" id="(contribution-day-component-[\d-]+)"', page))
@@ -707,7 +707,7 @@ def draw(s, theme, me):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Draw Mochi from a GitHub contribution graph.")
+    p = argparse.ArgumentParser(description="Draw Pinku from a GitHub contribution graph.")
     p.add_argument("days", nargs="?", help='a saved {"2026-12-19": 4, ...} file, to use instead of asking GitHub')
     p.add_argument("--user", default=os.environ.get("GITHUB_REPOSITORY_OWNER"), help="whose graph to read")
     p.add_argument("--name", help="the big line (defaults to the name on your profile)")
@@ -732,7 +732,7 @@ def main():
         s["items"] = [i for i in a.items.split(",") if i]
     os.makedirs(a.out, exist_ok=True)
     for theme in THEMES:
-        with open(os.path.join(a.out, "mochi-%s.svg" % theme), "w") as f:
+        with open(os.path.join(a.out, "pinku-%s.svg" % theme), "w") as f:
             f.write(draw(s, theme, me))
     print("drew him: %s%s (%d this week, %s this year)"
           % (s["mood"], "".join(", " + i for i in s["items"]), s["week"], format(s["year"], ",")))
